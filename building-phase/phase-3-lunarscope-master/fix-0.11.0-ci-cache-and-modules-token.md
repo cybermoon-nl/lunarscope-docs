@@ -55,6 +55,18 @@ On the second run, `cargo audit` in the agent found RUSTSEC-2026-0620
 
 The master and the modules don't use this crate.
 
+## Also: cargo-deny refused the new git source (agent)
+
+The agent's dependency check stopped with
+`error[source-not-allowed]: detected 'git' source not explicitly allowed`
+(`sources FAILED`). The reason is that `deny.toml` still allowed only
+`https://github.com/cybermoon-nl/lunarscope-modules` under
+`[sources] allow-git`.
+
+That entry now reads `https://github.com/cybermoon-nl/lunarscope-master`.
+`git grep` finds no other references to the old repo. cargo-deny isn't
+installed locally, so this check runs only in CI.
+
 ## Checks
 
 | Check | Result |
