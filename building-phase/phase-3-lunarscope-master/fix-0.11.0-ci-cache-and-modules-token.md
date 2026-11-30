@@ -39,6 +39,22 @@ The first CI runs after the 0.11.0 push had two problems.
 - **Token (on GitHub, by hand):** give the fine-grained token behind
   `MODULES_READ_TOKEN` read access (Contents: read) to `lunarscope-master`.
 
+## Also: RUSTSEC-2026-0620 (agent)
+
+On the second run, `cargo audit` in the agent found RUSTSEC-2026-0620
+(published 2026-11-29):
+
+- **Where:** `curve25519-dalek` 5.0.0, which comes in via `ed25519-dalek`
+  for the update signatures.
+- **What:** a scalar multiplication bug in the AVX-512 backend.
+- **Fix:** `cargo update -p curve25519-dalek --precise 5.1.0`. Only
+  `Cargo.lock` changes. After the update, the agent passes 80/80 tests
+  (`--locked`) and `cargo audit` reports nothing.
+- **Cooldown:** the 7-day Dependabot cooldown doesn't apply to security
+  fixes.
+
+The master and the modules don't use this crate.
+
 ## Checks
 
 | Check | Result |
