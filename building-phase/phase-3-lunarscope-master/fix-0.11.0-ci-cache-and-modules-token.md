@@ -67,6 +67,23 @@ That entry now reads `https://github.com/cybermoon-nl/lunarscope-master`.
 `git grep` finds no other references to the old repo. cargo-deny isn't
 installed locally, so this check runs only in CI.
 
+## Also: the release job could not create the GitHub Release
+
+When the tags `RELEASE-v0.11.0` and `RELEASE-v0.6.0` were pushed, the
+build worked, but `softprops/action-gh-release` stopped with:
+
+```
+GitHub release failed with status: 403
+Resource not accessible by integration
+```
+
+- **Why:** the workflows had no `permissions` block, so the organisation's
+  default applied, and that default is a read-only `GITHUB_TOKEN`. Creating
+  a release needs `contents: write`.
+- **Fix:** both `ci.yml` files now say at the top `permissions: contents:
+  read`, and only the `build` job gets `contents: write`. All other jobs
+  only read; artifacts use the runner's own token. Both files still parse.
+
 ## Checks
 
 | Check | Result |
