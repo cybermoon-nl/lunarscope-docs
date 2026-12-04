@@ -58,10 +58,13 @@ reinstall every agent once.
        target/release/lunarscope-agent
    ```
 
-   This writes `target/release/lunarscope-agent.sig`. The version defaults to
-   the agent's own version. `--version <x.y.z>` overrides it. **Check the
-   version in the output.** Signing does not check that you meant that
-   version. (In the 0.10.0 fix the old 0.5.1 was signed again by mistake.)
+   This writes `target/release/lunarscope-agent.sig`. Since agent 0.6.1,
+   `update-sign` asks the binary for its own version and signs that, and it
+   refuses a `--version` that doesn't match. You only need `--version` for a
+   file that can't report its version. **Still check the version in the
+   output:** if you forgot to raise it in `Cargo.toml`, the binary is the old
+   version and agents won't install it. (In the 0.10.0 fix the old 0.5.1 was
+   signed again by mistake, because the demo had not been synchronised.)
 3. Put both files where `--agent-binary` points: the binary and
    `<binary>.sig` next to it. Restart the master.
 4. The master log says `signed update 0.5.2`. If the binary and the `.sig` do

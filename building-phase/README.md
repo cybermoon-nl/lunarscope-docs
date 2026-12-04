@@ -11,6 +11,11 @@ it was verified.
 | 3 | `lunarscope-master` | 22 – 34 |
 | 4 | CI/CD (agent + master) | 35 – 40 |
 
+## Decisions and feedback
+
+- [Decision records (ADR-001 to ADR-011)](decisions/README.md): one record per major decision (Rust, push to the master, SQLite, Tera + HTMX, scan modules and rule scans, channel security, signed updates, OSV lookup on the master, dashboard login, CI and releases, validation of findings), each with the options considered, how they scored (numbers from the research and PoCs), consequences and evidence. ADR-002 (offline status) and ADR-011 (severity check) are accepted and implemented in master 0.12.0.
+- [Feedback log](feedback-log.md): all feedback from Marc, Gianni and the portfolio feedback of 2026-12-01, with what was done, the evidence and the status (done, in progress, open).
+
 ## Architecture
 
 - [Architecture as built](architecture-as-built.md): the system as built (master 0.6.1, agent 0.4.1) next to the architecture design document, with every difference (D1–D19) and why, the 9-table data model, and four small inconsistencies to fix.
@@ -29,6 +34,8 @@ it was verified.
 - [Fix 0.10.0 — an agent update that stays on "requested" (agent 0.5.2), and tables on phones](phase-3-lunarscope-master/fix-0.10.0-stuck-agent-updates.md): the demo had not been synchronised (0.5.1 signed again); a failed update stayed silent and was never retried. Now the agent reports why (`POST /api/update-failed`) and retries after 10 min, pressing Update again gives the agent a new configuration so older agents try again too, and the page shows "Update failed: …" or "stuck" with a Try again button; every table becomes cards on phones; 9 mutation checks, all caught.
 - [Change 0.11.0 — rate limiting, known vulnerabilities via OSV.dev (NVD), modules in the master repo (agent 0.6.0, modules 0.3.0)](phase-3-lunarscope-master/change-0.11.0-rate-limit-and-vulnerabilities.md): token buckets per agent, per address for wrong keys and for downloads (429 + Retry-After); the agent sends its source packages, only the master asks OSV.dev, findings per package with CVE ids and the fixed version; modules crate moved to `lunarscope-master/modules`; CI images pinned, Dependabot majors applied; 12 mutation checks (one needed reordered test data); a real OSV.dev lookup is still open.
 - [Fix 0.11.0 — CI hung on the cache upload, agent CI got 403](phase-3-lunarscope-master/fix-0.11.0-ci-cache-and-modules-token.md): `actions/cache` v6 hung uploading ~1 GB from the self-hosted runner, replaced by a persistent `CARGO_TARGET_DIR` per job; `timeout-minutes: 30` on every job; `MODULES_READ_TOKEN` needs read access to `lunarscope-master`.
+- [Change 0.12.0 — mentor feedback: offline status, resending, severity checks (agent 0.6.1, modules 0.4.0)](phase-3-lunarscope-master/change-0.12.0-mentor-feedback-offline-resend-severity.md): a server is offline after 5 minutes without contact; the agent sends again after 5 minutes when the master was unreachable (nothing stacked); the master refuses a severity that doesn't fit the check (expected severities per check from the modules crate, rule definitions); live tested; 12 mutation checks (one needed a test fix).
+- [Fix 0.12.0 — findings from the documentation review](phase-3-lunarscope-master/fix-0.12.0-review-findings.md): `update-sign` signs the binary's own version (it could sign a wrong one); 502/503/504/429 from Caddy count as "master unreachable" so the agent resends after 5 minutes; route table, stale comments and the master README brought up to date; 2 mutation checks, both caught.
 
 ## Re-checks
 
